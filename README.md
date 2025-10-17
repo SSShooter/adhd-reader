@@ -1,16 +1,17 @@
 # ADHD Reader
 
-一个帮助ADHD用户专注阅读的库，通过逐词闪动显示提高阅读效率。
+一个用于提升专注力的「逐词阅读」组件库。选中文本或直接读取页面文本，按设定节奏逐词显示，帮助专注和理解。
 
-## 特性
+## 功能特点
 
-- 🚀 逐词闪动显示，减少分心
-- 🎨 可自定义的主题和样式
-- ⚙️ 可配置的阅读速度
-- 📱 响应式设计，适配各种设备
-- ♿ 无障碍设计，支持键盘导航
-- 🌙 支持深色/浅色主题切换
-- 🎯 多种显示模式（简单、紧凑、最小）
+- 逐词显示：支持选中文本或整页文本逐词播放
+- CJK 分词：优先使用 `Intl.Segmenter`，兼容中文/日文/韩文/英文
+- 可控节奏：毫秒粒度调节速度，播放/暂停/重置
+- 主题与位置：`light`/`dark`/`auto`，`top`/`bottom`/`center`
+- 键盘快捷键：空格 播放/暂停，Esc 关闭，R 重置
+- 全局热键：默认 `Alt+R`，可自定义与禁用
+- 样式可定制：容器/文字/控制区支持内联自定义样式
+- 回调钩子：单词变更、开始、暂停、完成
 
 ## 安装
 
@@ -22,174 +23,144 @@ npm install adhd-reader
 yarn add adhd-reader
 ```
 
-## 基本用法
+## 快速开始
 
-```javascript
-import { createADHDReader } from 'adhd-reader';
-import 'adhd-reader/styles';
-
-// 创建阅读器实例
-const reader = createADHDReader({
-  container: '#reading-container',
-  speed: 300, // 每个单词显示的毫秒数
-  theme: 'light',
-  mode: 'simple'
-});
-
-// 开始阅读
-reader.start();
-```
-
-## 高级用法
-
-```javascript
+```ts
 import { ADHDReader } from 'adhd-reader';
+import 'adhd-reader/styles'; // 引入内置样式
+
+// 基本用法：实例化后，选中文本即会出现控制面板
+const reader = new ADHDReader({
+  position: 'top',      // top | bottom | center
+  theme: 'auto',        // light | dark | auto
+  speed: 300,           // 每个词/片段显示时长（毫秒）
+  showControls: true,
+});
+
+// 程序化控制
+reader.setText('这是一段将被逐词显示的文本');
+reader.startReading();
+```
+
+更多用法：
+
+```ts
+// 自定义容器与样式
+const reader = new ADHDReader({
+  container: '#reading-container',
+  customStyles: {
+    container: { maxWidth: '60%' },
+    wordDisplay: { fontSize: '28px', fontWeight: '600' },
+    controls: { justifyContent: 'space-between' },
+  },
+  onWordChange: (word, index, total) => {
+    console.log('当前词：', word, index + 1, '/', total);
+  },
+  onStart: () => console.log('开始'),
+  onPause: () => console.log('暂停'),
+  onComplete: () => console.log('完成'),
+});
+```
+
+## 全局管理与热键
+
+库内置一个全局管理器，默认开启热键 `Alt+R`：
+
+```ts
+import {
+  getADHDReaderManager,
+  launchADHDReader,
+  setGlobalHotkey,
+  setGlobalHotkeyEnabled,
+} from 'adhd-reader';
 import 'adhd-reader/styles';
 
-// 创建自定义配置的阅读器
-const reader = new ADHDReader({
-  container: '#my-container',
-  speed: 250,
-  theme: 'dark',
-  mode: 'compact',
-  autoStart: false,
-  showControls: true,
-  showSpeedControl: true,
-  customCSS: `
-    .adhd-reader-word {
-      font-size: 24px;
-      font-weight: bold;
-    }
-  `
-});
+// 修改全局热键（默认 Alt+R）
+setGlobalHotkey('Ctrl+Shift+R');
 
-// 监听事件
-reader.on('wordChange', (word) => {
-  console.log('当前单词:', word);
-});
+// 启用/禁用全局热键
+setGlobalHotkeyEnabled(true);
 
-reader.on('start', () => {
-  console.log('开始阅读');
-});
+// 快速创建一个阅读器（自动从当前选区取文本，autoStart 可触发立即播放）
+const r = launchADHDReader({ position: 'top', theme: 'auto', autoStart: true });
 
-reader.on('pause', () => {
-  console.log('暂停阅读');
-});
-
-reader.on('end', () => {
-  console.log('阅读结束');
-});
-
-// 手动设置文本
-reader.setText('这是一段示例文本，用于演示ADHD阅读器的功能。');
-
-// 开始阅读
-reader.start();
+// 也可获取管理器做更多控制
+const manager = getADHDReaderManager();
+console.log(manager.getGlobalHotkey());
 ```
 
-## 配置选项
+按下全局热键（默认 Alt+R）时：
+- 若有选中文本：将其送入已存在的阅读器并开始/切换播放
+- 若无实例存在：创建一个默认实例并尝试读取页面文本
 
-| 选项 | 类型 | 默认值 | 描述 |
-|------|------|--------|------|
-| container | string \| HTMLElement | 'body' | 阅读器容器 |
-| speed | number | 300 | 每个单词显示的毫秒数 |
-| theme | 'light' \| 'dark' | 'light' | 主题 |
-| mode | 'simple' \| 'compact' \| 'minimal' | 'simple' | 显示模式 |
-| autoStart | boolean | true | 是否自动开始阅读 |
-| showControls | boolean | true | 是否显示控制按钮 |
-| showSpeedControl | boolean | true | 是否显示速度控制 |
-| customCSS | string | '' | 自定义CSS样式 |
+## API 概览
 
-## API 方法
+### ADHDReaderOptions
 
-### ADHDReader
-
-| 方法 | 描述 |
-|------|------|
-| start() | 开始阅读 |
-| pause() | 暂停阅读 |
-| reset() | 重置阅读器 |
-| setText(text: string) | 设置要阅读的文本 |
-| setSpeed(speed: number) | 设置阅读速度 |
-| setTheme(theme: string) | 设置主题 |
-| setMode(mode: string) | 设置显示模式 |
-| on(event: string, callback: Function) | 添加事件监听器 |
-| off(event: string, callback: Function) | 移除事件监听器 |
-| destroy() | 销毁阅读器实例 |
-
-### createADHDReader
-
-便捷函数，用于快速创建ADHDReader实例。
-
-```javascript
-const reader = createADHDReader(options);
+```ts
+type ADHDReaderOptions = {
+  container?: string | HTMLElement;            // 挂载容器，默认 'body'
+  position?: 'top' | 'bottom' | 'center';      // 位置，默认 'top'
+  theme?: 'light' | 'dark' | 'auto';           // 主题，默认 'auto'
+  customStyles?: {                              // 内联样式覆盖
+    container?: Partial<CSSStyleDeclaration>;
+    wordDisplay?: Partial<CSSStyleDeclaration>;
+    controls?: Partial<CSSStyleDeclaration>;
+  };
+  speed?: number;                               // 每词/片段显示毫秒，默认 300
+  autoStart?: boolean;                          // 是否自动开始，默认 false
+  showControls?: boolean;                       // 是否显示控制按钮，默认 true
+  language?: string[];                          // Intl.Segmenter 语言优先级，默认 ['zh','ja','ko','en']
+  onWordChange?: (word: string, index: number, total: number) => void;
+  onStart?: () => void;
+  onPause?: () => void;
+  onComplete?: () => void;
+}
 ```
 
-## 事件
+### ADHDReader 实例方法
 
-| 事件 | 描述 | 回调参数 |
-|------|------|----------|
-| start | 开始阅读时触发 | - |
-| pause | 暂停阅读时触发 | - |
-| reset | 重置阅读器时触发 | - |
-| wordChange | 单词变化时触发 | 当前单词 |
-| end | 阅读结束时触发 | - |
+- `setText(text: string)`: 设置需要阅读的文本
+- `startReading()`: 开始阅读；无文本时会尝试读取整页文本
+- `pauseReading()`: 暂停阅读
+- `resetReading()`: 重置阅读进度并清空显示
+- `setSpeed(ms: number)`: 设置每个词/片段显示时长（毫秒）
+- `getStatus(): { isPlaying, currentIndex, totalWords, currentWord, speed }`
+- `destroy()`: 销毁实例，移除事件与 DOM
 
-## 主题定制
+### 全局管理（reader-manager）
 
-### 使用内置主题
+- `getADHDReaderManager(): ADHDReaderManager`
+- `launchADHDReader(options?: ADHDReaderOptions): ADHDReader`
+- `setGlobalHotkey(hotkey: string): void`（例如 `Alt+R`, `Ctrl+Shift+R`）
+- `setGlobalHotkeyEnabled(enabled: boolean): void`
 
-```javascript
-// 浅色主题
-reader.setTheme('light');
+## 样式与主题
 
-// 深色主题
-reader.setTheme('dark');
-```
+- 通过 `import 'adhd-reader/styles'` 引入内置样式（导出为 `dist/adhd-reader.css`）
+- 主题：`light` / `dark` / `auto`（自动跟随系统颜色偏好）
+- 位置：`top` / `bottom` / `center`
+- 细节样式可用 `customStyles` 覆盖容器、词显示、控制区样式
 
-### 自定义主题
+## 键盘快捷键
 
-```javascript
-const reader = new ADHDReader({
-  container: '#my-container',
-  customCSS: `
-    .adhd-reader-container {
-      background-color: #f5f5f5;
-      border-radius: 8px;
-    }
-    
-    .adhd-reader-word {
-      color: #333;
-      font-size: 28px;
-    }
-    
-    .adhd-reader-controls button {
-      background-color: #4CAF50;
-      color: white;
-    }
-  `
-});
-```
-
-## 示例项目
-
-查看 `examples` 目录中的示例项目，了解如何在不同场景下使用ADHD Reader。
+- 空格：开始/暂停
+- Esc：关闭阅读器
+- R：重置阅读
+- Alt+R：全局热键（可自定义/禁用）
 
 ## 浏览器支持
 
-- Chrome >= 87
-- Firefox >= 78
-- Safari >= 14
-- Edge >= 88
+- 现代浏览器（建议 Chrome 87+ / Firefox 78+ / Safari 14+ / Edge 88+）
+- 可用时使用 `Intl.Segmenter` 提升 CJK 分词效果；无该 API 时自动回退正则分段
 
-## 贡献
+## 开发与构建
 
-欢迎贡献代码！请查看 [贡献指南](CONTRIBUTING.md) 了解详细信息。
+- 本地开发：`pnpm dev`
+- 生产构建：`pnpm build`
+- 打包为库：`pnpm build:lib`（产物位于 `dist/`，包含 `index.js` 与样式导出）
 
-## 许可证
+## 许可
 
-[MIT](LICENSE)
+MIT
 
-## 更新日志
-
-查看 [CHANGELOG.md](CHANGELOG.md) 了解版本更新信息。

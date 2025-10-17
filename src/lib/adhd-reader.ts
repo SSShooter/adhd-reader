@@ -57,6 +57,7 @@ export class ADHDReader {
   private startBtn!: HTMLButtonElement;
   private pauseBtn!: HTMLButtonElement;
   private resetBtn!: HTMLButtonElement;
+  private closeBtn!: HTMLButtonElement;
   private speedSlider!: HTMLInputElement;
   private speedValue!: HTMLSpanElement;
   
@@ -67,6 +68,7 @@ export class ADHDReader {
   private speed: number = 300; // 默认300ms每个词
   
   private options: Required<ADHDReaderOptions>;
+  public isDestroyed: boolean = false; // 添加销毁状态标记
   
   constructor(options: ADHDReaderOptions = {}) {
     // 设置默认选项
@@ -161,6 +163,12 @@ export class ADHDReader {
     this.resetBtn.className = 'adhd-control-btn adhd-reset-btn';
     this.resetBtn.textContent = '重置';
     
+    // 创建关闭按钮
+    this.closeBtn = document.createElement('button');
+    this.closeBtn.className = 'adhd-control-btn adhd-close-btn';
+    this.closeBtn.textContent = '✕';
+    this.closeBtn.title = '关闭阅读器 (Esc)';
+    
     // 创建速度控制
     const speedControl = document.createElement('div');
     speedControl.className = 'adhd-speed-control';
@@ -191,6 +199,7 @@ export class ADHDReader {
       this.controls.appendChild(this.pauseBtn);
       this.controls.appendChild(this.resetBtn);
       this.controls.appendChild(speedControl);
+      this.controls.appendChild(this.closeBtn);
     }
     
     // 组装主容器
@@ -263,6 +272,9 @@ export class ADHDReader {
     // 重置按钮
     this.resetBtn.addEventListener('click', () => this.resetReading());
     
+    // 关闭按钮
+    this.closeBtn.addEventListener('click', () => this.destroy());
+    
     // 速度滑块
     this.speedSlider.addEventListener('input', (e) => {
       const target = e.target as HTMLInputElement;
@@ -284,6 +296,9 @@ export class ADHDReader {
       // 延迟处理，确保选择完成
       setTimeout(() => this.handleTextSelection(), 100);
     });
+    
+    // 键盘快捷键事件
+    document.addEventListener('keydown', (e) => this.handleKeyDown(e));
     
     // 监听系统主题变化
     if (this.options.theme === 'auto') {
@@ -454,18 +469,58 @@ export class ADHDReader {
    * 销毁阅读器实例
    */
   public destroy(): void {
+    if (this.isDestroyed) return;
+    this.isDestroyed = true;
+    
     // 停止阅读
     this.resetReading();
     
     // 移除事件监听器
-    this.startBtn.removeEventListener('click', () => this.startReading());
-    this.pauseBtn.removeEventListener('click', () => this.pauseReading());
-    this.resetBtn.removeEventListener('click', () => this.resetReading());
+    document.removeEventListener('mouseup', () => this.handleTextSelection());
+    document.removeEventListener('touchend', () => {
+      setTimeout(() => this.handleTextSelection(), 100);
+    });
+    document.removeEventListener('keydown', (e) => this.handleKeyDown(e));
     
     // 移除DOM元素
     const readerContainer = this.container.querySelector('.adhd-reader-container');
     if (readerContainer) {
       readerContainer.remove();
+    }
+  }
+  
+  /**
+   * 处理键盘快捷键
+   */
+  private handleKeyDown(e: KeyboardEvent): void {
+    // 如果焦点在输入框中，不处理快捷键
+    const activeElement = document.activeElement;
+    if (activeElement && (
+      activeElement.tagName === 'INPUT' || 
+      activeElement.tagName === 'TEXTAREA' || 
+      (activeElement as HTMLElement).contentEditable === 'true'
+    )) {
+      return;
+    }
+    
+    // 空格键：开始/暂停
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (this.isPlaying) {
+        this.pauseReading();
+      } else {
+        this.startReading();
+      }
+    }
+    // Escape键：关闭阅读器
+    else if (e.code === 'Escape') {
+      e.preventDefault();
+      this.destroy();
+    }
+    // R键：重置
+    else if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      this.resetReading();
     }
   }
   
@@ -491,6 +546,7 @@ export class ADHDReader {
     this.startBtn.disabled = this.isPlaying;
     this.pauseBtn.disabled = !this.isPlaying;
     this.resetBtn.disabled = this.words.length === 0;
+    // 关闭按钮始终可用
   }
 }
 

@@ -8,6 +8,15 @@
 // 导出核心类和接口
 export { ADHDReader, createADHDReader, type ADHDReaderOptions, type WordSegment } from './adhd-reader';
 
+// 导出全局管理器
+export { 
+  ADHDReaderManager, 
+  getADHDReaderManager, 
+  launchADHDReader, 
+  setGlobalHotkey, 
+  setGlobalHotkeyEnabled 
+} from './reader-manager';
+
 // 导入CSS样式
 import './adhd-reader.css';
 

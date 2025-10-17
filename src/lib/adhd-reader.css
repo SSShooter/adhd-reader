@@ -29,29 +29,39 @@
   --adhd-transition-speed: 0.3s;
 }
 
-/* 主容器 */
+/* 主容器 - 半透明黑色背景 */
 .adhd-reader-container {
   font-family: var(--adhd-font-family);
   line-height: 1.6;
   font-weight: 400;
   box-sizing: border-box;
-  width: 100%;
   z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  padding: 15px;
+  max-width: 80%;
+  margin: 0 auto;
 }
 
 /* 位置样式 */
 .adhd-position-top {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  min-width: 300px;
 }
 
 .adhd-position-bottom {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  min-width: 300px;
 }
 
 .adhd-position-center {
@@ -59,24 +69,24 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 80%;
-  max-width: 800px;
+  width: auto;
+  min-width: 300px;
 }
 
 /* 浅色主题 */
 .adhd-reader-container.adhd-theme-light {
   color: var(--adhd-text-color-light);
-  background-color: var(--adhd-background-color-light);
+  background-color: rgba(248, 249, 250, 0.9);
 }
 
 .adhd-reader-container.adhd-theme-light .adhd-word-display {
-  color: var(--adhd-primary-color-light);
-  background-color: rgba(74, 111, 165, 0.05);
-  border-color: var(--adhd-primary-color-light);
+  color: white;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: none;
 }
 
 .adhd-reader-container.adhd-theme-light .adhd-word-display.adhd-active {
-  box-shadow: 0 0 15px rgba(74, 111, 165, 0.2);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 .adhd-reader-container.adhd-theme-light .adhd-control-btn {
@@ -96,17 +106,17 @@
 /* 深色主题 */
 .adhd-reader-container.adhd-theme-dark {
   color: var(--adhd-text-color-dark);
-  background-color: var(--adhd-background-color-dark);
+  background-color: rgba(26, 26, 26, 0.9);
 }
 
 .adhd-reader-container.adhd-theme-dark .adhd-word-display {
-  color: var(--adhd-primary-color-dark);
-  background-color: rgba(90, 127, 181, 0.1);
-  border-color: var(--adhd-primary-color-dark);
+  color: white;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: none;
 }
 
 .adhd-reader-container.adhd-theme-dark .adhd-word-display.adhd-active {
-  box-shadow: 0 0 15px rgba(90, 127, 181, 0.3);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
 }
 
 .adhd-reader-container.adhd-theme-dark .adhd-control-btn {
@@ -123,56 +133,61 @@
   color: var(--adhd-primary-color-dark);
 }
 
-/* 词显示区域 */
+/* 词显示区域 - 半透明黑底白字 */
 .adhd-word-display {
-  min-height: 80px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
+  font-size: 1.8rem;
   font-weight: 600;
-  border-radius: 8px;
-  margin: 1rem;
-  padding: 1rem;
+  border-radius: 6px;
+  margin: 0 0 10px 0;
+  padding: 10px 15px;
   transition: all var(--adhd-transition-speed) ease;
-  border: 2px solid transparent;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: none;
+  text-align: center;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .adhd-word-display.adhd-active {
-  border-width: 2px;
-  border-style: solid;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
 }
 
-/* 控制区域 */
+/* 控制区域 - 更小更紧凑 */
 .adhd-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 0 1rem 1rem;
+  gap: 8px;
+  padding: 0;
 }
 
 .adhd-control-btn {
-  border-radius: 8px;
-  border: 1px solid;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  padding: 5px 10px;
+  font-size: 0.85rem;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   transition: all var(--adhd-transition-speed);
+  min-width: 60px;
 }
 
 .adhd-control-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 .adhd-control-btn:focus,
 .adhd-control-btn:focus-visible {
-  outline: 3px solid;
-  outline-offset: 2px;
+  outline: 2px solid;
+  outline-offset: 1px;
 }
 
 .adhd-control-btn:disabled {
@@ -180,49 +195,89 @@
   cursor: not-allowed;
 }
 
-/* 速度控制 */
+/* 关闭按钮 */
+.adhd-close-btn {
+  background-color: rgba(255, 59, 48, 0.8);
+  color: white;
+  border: none;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.adhd-close-btn:hover {
+  background-color: rgba(255, 59, 48, 1);
+  transform: scale(1.1);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.adhd-close-btn:active {
+  transform: scale(0.95);
+}
+
+/* 速度控制 - 更紧凑 */
 .adhd-speed-control {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 5px;
+  font-size: 0.85rem;
 }
 
 .adhd-speed-control label {
   font-weight: 500;
+  font-size: 0.85rem;
 }
 
 .adhd-speed-control input[type="range"] {
-  width: 120px;
+  width: 80px;
+  height: 4px;
 }
 
 .adhd-speed-value {
   font-weight: 600;
-  min-width: 60px;
+  min-width: 45px;
   text-align: center;
+  font-size: 0.85rem;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .adhd-reader-container {
+    max-width: 90%;
+    padding: 10px;
+  }
+  
   .adhd-word-display {
-    font-size: 2rem;
-    min-height: 60px;
-    margin: 0.5rem;
-    padding: 0.8rem;
+    font-size: 1.5rem;
+    min-height: 40px;
+    padding: 8px 12px;
   }
   
   .adhd-controls {
-    flex-direction: column;
-    gap: 0.8rem;
-    padding: 0 0.5rem 0.5rem;
+    gap: 5px;
   }
   
-  .adhd-speed-control {
-    width: 100%;
-    justify-content: space-between;
+  .adhd-control-btn {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    min-width: 50px;
   }
   
+  .adhd-speed-control input[type="range"] {
+    width: 60px;
+  }
+  
+  .adhd-position-top,
+  .adhd-position-bottom,
   .adhd-position-center {
-    width: 90%;
+    min-width: 250px;
   }
 }
 
@@ -237,38 +292,38 @@
 
 /* 紧凑模式 */
 .adhd-reader-container.adhd-compact .adhd-word-display {
-  min-height: 60px;
-  font-size: 2rem;
-  margin: 0.5rem;
-  padding: 0.8rem;
+  min-height: 40px;
+  font-size: 1.5rem;
+  margin: 0 0 8px 0;
+  padding: 8px 12px;
 }
 
 .adhd-reader-container.adhd-compact .adhd-controls {
-  padding: 0 0.5rem 0.5rem;
+  gap: 5px;
 }
 
 .adhd-reader-container.adhd-compact .adhd-control-btn {
-  padding: 0.4em 0.8em;
-  font-size: 0.9em;
+  padding: 4px 8px;
+  font-size: 0.8rem;
 }
 
 /* 最小模式 */
 .adhd-reader-container.adhd-minimal .adhd-word-display {
-  min-height: 50px;
-  font-size: 1.8rem;
-  margin: 0.3rem;
-  padding: 0.5rem;
+  min-height: 35px;
+  font-size: 1.3rem;
+  margin: 0 0 5px 0;
+  padding: 6px 10px;
   border-radius: 4px;
 }
 
 .adhd-reader-container.adhd-minimal .adhd-controls {
-  padding: 0 0.3rem 0.3rem;
-  gap: 0.5rem;
+  gap: 4px;
 }
 
 .adhd-reader-container.adhd-minimal .adhd-control-btn {
-  padding: 0.3em 0.6em;
-  font-size: 0.8em;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  min-width: 45px;
 }
 
 .adhd-reader-container.adhd-minimal .adhd-speed-control {

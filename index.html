@@ -1,52 +1,197 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ADHD Reader - 专注阅读工具</title>
-  </head>
-  <body>
-    <div id="app">
-      <!-- 顶部闪动显示区域 -->
-      <div id="flash-reader" class="flash-reader-container">
-        <div id="word-display" class="word-display"></div>
-        <div id="controls" class="controls">
-          <button id="start-btn" class="control-btn">开始阅读</button>
-          <button id="pause-btn" class="control-btn">暂停</button>
-          <button id="reset-btn" class="control-btn">重置</button>
-          <div class="speed-control">
-            <label for="speed-slider">阅读速度:</label>
-            <input type="range" id="speed-slider" min="50" max="1000" value="300" step="50">
-            <span id="speed-value">300ms</span>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 文本选择区域 -->
-      <div id="content-area" class="content-area">
-        <h1>ADHD 专注阅读工具</h1>
-        <p>选择下方示例文本或任何网页上的文本，然后点击"开始阅读"按钮，工具将在顶部逐词闪动显示内容，帮助您集中注意力阅读。</p>
-        
-        <div class="sample-text">
-          <h2>示例文本</h2>
-          <p id="sample-paragraph">
-            注意力缺陷多动障碍(ADHD)是一种常见的神经发育障碍，影响儿童和成人。主要特征包括注意力不集中、多动和冲动行为。对于ADHD患者来说，阅读长篇文章可能是一个挑战，因为容易分心。这个工具通过逐词闪动显示的方式，帮助ADHD患者集中注意力，提高阅读效率。研究表明，这种快速视觉呈现技术可以减少分心，提高理解力和记忆力。
-          </p>
-        </div>
-        
-        <div class="instructions">
-          <h2>使用说明</h2>
-          <ol>
-            <li>选择任何网页上的文本内容</li>
-            <li>点击"开始阅读"按钮</li>
-            <li>文本将在顶部逐词闪动显示</li>
-            <li>使用速度滑块调整阅读速度</li>
-            <li>随时可以暂停或重置阅读</li>
-          </ol>
-        </div>
-      </div>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADHD Reader 演示与热键测试</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; max-width: 880px; margin: 0 auto; padding: 20px; color: #333; background-color: #f5f5f5; }
+    h1, h2, h3 { color: #2c3e50; }
+    .test-section { background-color: #fff; border-radius: 8px; padding: 20px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .test-text { background-color: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #3498db; margin: 15px 0; }
+    button { background-color: #3498db; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px; transition: background-color 0.3s; }
+    button:hover { background-color: #2980b9; }
+    .info-box { background-color: #e8f4fc; border-left: 4px solid #3498db; padding: 15px; margin: 15px 0; border-radius: 0 4px 4px 0; }
+    .shortcut-info { background-color: #f0f7ff; border: 1px solid #d0e3ff; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    .shortcut-info h4 { margin-top: 0; color: #2c3e50; }
+    .shortcut-info ul { margin-bottom: 0; }
+    .shortcut-info li { margin-bottom: 5px; }
+    .shortcut-key { display: inline-block; background-color: #e9ecef; padding: 3px 6px; border-radius: 3px; font-family: monospace; font-size: 0.9em; border: 1px solid #ced4da; box-shadow: 0 1px 0 rgba(0,0,0,0.1); }
+    .status-display { margin-top: 15px; padding: 10px; background-color: #f8f9fa; border-radius: 5px; font-family: monospace; font-size: 0.9em; white-space: pre-wrap; }
+  </style>
+  <!-- 引入 ADHD Reader 的样式（构建后可用） -->
+  <link rel="stylesheet" href="./dist/index.css" />
+  <!-- 如需本地源码样式，可改为： <link rel="stylesheet" href="./src/lib/adhd-reader.css" /> -->
+  <!-- 也可通过包导出路径： import 'adhd-reader/styles'（见 README） -->
+</head>
+<body>
+  <h1>ADHD Reader 演示与热键测试</h1>
+
+  <div class="test-section">
+    <h2>基础功能测试</h2>
+    <p>选择页面中的任何文本，点击下方按钮创建阅读器并体验逐词阅读。</p>
+
+    <div class="test-text">
+      ADHD（注意力缺陷多动障碍）是一种常见的神经发育障碍，影响儿童和成人。主要表现为注意力不集中、多动和冲动行为。通过有效的干预和支持，ADHD 患者可以更好地管理症状，提高学习与工作效率。ADHD Reader 是一个帮助专注的逐词阅读工具，通过逐词展示帮助用户聚焦内容。
     </div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+
+    <div class="info-box">
+      <strong>使用方法：</strong> 选择任意文本后，阅读器会自动捕获选区；也可通过按钮手动控制。
+    </div>
+
+    <button id="startBasic">创建阅读器</button>
+    <button id="destroyBasic">关闭阅读器</button>
+  </div>
+
+  <div class="test-section">
+    <h2>自定义参数</h2>
+    <p>尝试不同的位置、主题和速度设置：</p>
+
+    <div class="test-text">
+      人工智能（AI）是计算机科学的一个重要分支，致力于让机器具备执行通常需要人类智能的任务。这些系统通过学习、推理和自我纠错来不断提升能力，并在多个领域发挥作用。
+    </div>
+
+    <button id="startCustom">创建（底部/亮色/200ms）</button>
+    <button id="startCompact">创建（居中/深色/400ms）</button>
+    <button id="destroyCustom">关闭阅读器</button>
+  </div>
+
+  <div class="test-section">
+    <h2>程序化控制</h2>
+    <p>使用 API 进行精细控制。</p>
+
+    <div class="test-text" id="programmaticText">
+      阅读是获取知识、启发思考与传递价值的重要方式。良好的阅读习惯有助于我们扩展视野、提升理解力，并在信息繁多的环境中保持注意力。
+    </div>
+
+    <button id="setText">设置文本</button>
+    <button id="startReading">开始阅读</button>
+    <button id="pauseReading">暂停阅读</button>
+    <button id="resetReading">重置阅读</button>
+    <button id="setSpeed">随机速度</button>
+    <button id="getStatus">获取状态</button>
+    <button id="destroyProgrammatic">关闭阅读器</button>
+
+    <div id="statusDisplay" class="status-display"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>全局热键测试</h2>
+    <p>此处演示全局热键能力。默认热键为 <span class="shortcut-key">Alt+R</span>。</p>
+
+    <div class="info-box">
+      <p><strong>使用步骤：</strong></p>
+      <ol>
+        <li>在页面上选择任意文本</li>
+        <li>按下 <span class="shortcut-key">Alt+R</span></li>
+        <li>阅读器会自动创建/切换播放状态</li>
+      </ol>
+    </div>
+
+    <div class="test-text">
+      <h3>示例文本 A</h3>
+      <p>这是一个用于测试全局热键的文本片段。请选择部分文本后按 Alt+R 进行测试。</p>
+    </div>
+    <div class="test-text">
+      <h3>示例文本 B</h3>
+      <p>当没有已存在实例时，按下热键将创建一个新的阅读器，并尝试读取页面文本。</p>
+    </div>
+
+    <div style="margin-top: 12px;">
+      <button id="toggleHotkey">禁用全局热键</button>
+      <button id="changeHotkey">改为 Ctrl+Shift+R</button>
+      <button id="resetHotkey">恢复 Alt+R</button>
+    </div>
+
+    <div id="hotkeyStatusDisplay" class="status-display"></div>
+  </div>
+
+  <div class="shortcut-info">
+    <h4>键盘快捷键</h4>
+    <ul>
+      <li><span class="shortcut-key">空格</span> - 开始/暂停</li>
+      <li><span class="shortcut-key">Esc</span> - 关闭阅读器</li>
+      <li><span class="shortcut-key">R</span> - 重置阅读</li>
+      <li><span class="shortcut-key">Alt+R</span> - 全局热键（可自定义/禁用）</li>
+    </ul>
+  </div>
+
+  <script type="module">
+    import { ADHDReader, getADHDReaderManager, setGlobalHotkey, setGlobalHotkeyEnabled } from './dist/index.js';
+
+    let basicReader = null;
+    let customReader = null;
+    let programmaticReader = null;
+
+    // 基础功能
+    document.getElementById('startBasic').addEventListener('click', () => {
+      if (basicReader) basicReader.destroy();
+      basicReader = new ADHDReader({ position: 'top', theme: 'dark' });
+    });
+    document.getElementById('destroyBasic').addEventListener('click', () => {
+      if (basicReader) { basicReader.destroy(); basicReader = null; }
+    });
+
+    // 自定义参数
+    document.getElementById('startCustom').addEventListener('click', () => {
+      if (customReader) customReader.destroy();
+      customReader = new ADHDReader({ position: 'bottom', theme: 'light', speed: 200, showControls: true });
+    });
+    document.getElementById('startCompact').addEventListener('click', () => {
+      if (customReader) customReader.destroy();
+      customReader = new ADHDReader({ position: 'center', theme: 'dark', speed: 400, showControls: true, customStyles: { container: { maxWidth: '60%' } } });
+    });
+    document.getElementById('destroyCustom').addEventListener('click', () => {
+      if (customReader) { customReader.destroy(); customReader = null; }
+    });
+
+    // 程序化控制
+    document.getElementById('setText').addEventListener('click', () => {
+      if (!programmaticReader) {
+        programmaticReader = new ADHDReader({ position: 'top', theme: 'auto', showControls: true });
+      }
+      const testText = document.getElementById('programmaticText').textContent;
+      programmaticReader.setText(testText);
+    });
+    document.getElementById('startReading').addEventListener('click', () => { if (programmaticReader) programmaticReader.startReading(); });
+    document.getElementById('pauseReading').addEventListener('click', () => { if (programmaticReader) programmaticReader.pauseReading(); });
+    document.getElementById('resetReading').addEventListener('click', () => { if (programmaticReader) programmaticReader.resetReading(); });
+    document.getElementById('setSpeed').addEventListener('click', () => {
+      if (programmaticReader) {
+        const randomSpeed = Math.floor(Math.random() * 400) + 100; // 100-500ms
+        programmaticReader.setSpeed(randomSpeed);
+        updateStatus(`速度已设置为: ${randomSpeed}ms`);
+      }
+    });
+    document.getElementById('getStatus').addEventListener('click', () => {
+      if (programmaticReader) updateStatus(JSON.stringify(programmaticReader.getStatus(), null, 2));
+    });
+    document.getElementById('destroyProgrammatic').addEventListener('click', () => {
+      if (programmaticReader) { programmaticReader.destroy(); programmaticReader = null; updateStatus('阅读器已关闭'); }
+    });
+    function updateStatus(message) { document.getElementById('statusDisplay').textContent = message; }
+
+    // 全局热键
+    const manager = getADHDReaderManager();
+    let isHotkeyEnabled = true;
+    function updateHotkeyStatus(message) { document.getElementById('hotkeyStatusDisplay').textContent = message; }
+    updateHotkeyStatus(`全局热键: ${manager.getGlobalHotkey?.() ?? 'Alt+R'} (已启用)`);
+
+    document.getElementById('toggleHotkey').addEventListener('click', () => {
+      isHotkeyEnabled = !isHotkeyEnabled;
+      setGlobalHotkeyEnabled(isHotkeyEnabled);
+      const btn = document.getElementById('toggleHotkey');
+      btn.textContent = isHotkeyEnabled ? '禁用全局热键' : '启用全局热键';
+      updateHotkeyStatus(`全局热键: ${manager.getGlobalHotkey?.() ?? 'Alt+R'} (${isHotkeyEnabled ? '已启用' : '已禁用'})`);
+    });
+    document.getElementById('changeHotkey').addEventListener('click', () => {
+      setGlobalHotkey('Ctrl+Shift+R');
+      updateHotkeyStatus('全局热键: Ctrl+Shift+R (已启用)');
+    });
+    document.getElementById('resetHotkey').addEventListener('click', () => {
+      setGlobalHotkey('Alt+R');
+      updateHotkeyStatus('全局热键: Alt+R (已启用)');
+    });
+  </script>
+</body>
 </html>
