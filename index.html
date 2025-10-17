@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADHD Reader - 专注阅读工具</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- 顶部闪动显示区域 -->
+      <div id="flash-reader" class="flash-reader-container">
+        <div id="word-display" class="word-display"></div>
+        <div id="controls" class="controls">
+          <button id="start-btn" class="control-btn">开始阅读</button>
+          <button id="pause-btn" class="control-btn">暂停</button>
+          <button id="reset-btn" class="control-btn">重置</button>
+          <div class="speed-control">
+            <label for="speed-slider">阅读速度:</label>
+            <input type="range" id="speed-slider" min="50" max="1000" value="300" step="50">
+            <span id="speed-value">300ms</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 文本选择区域 -->
+      <div id="content-area" class="content-area">
+        <h1>ADHD 专注阅读工具</h1>
+        <p>选择下方示例文本或任何网页上的文本，然后点击"开始阅读"按钮，工具将在顶部逐词闪动显示内容，帮助您集中注意力阅读。</p>
+        
+        <div class="sample-text">
+          <h2>示例文本</h2>
+          <p id="sample-paragraph">
+            注意力缺陷多动障碍(ADHD)是一种常见的神经发育障碍，影响儿童和成人。主要特征包括注意力不集中、多动和冲动行为。对于ADHD患者来说，阅读长篇文章可能是一个挑战，因为容易分心。这个工具通过逐词闪动显示的方式，帮助ADHD患者集中注意力，提高阅读效率。研究表明，这种快速视觉呈现技术可以减少分心，提高理解力和记忆力。
+          </p>
+        </div>
+        
+        <div class="instructions">
+          <h2>使用说明</h2>
+          <ol>
+            <li>选择任何网页上的文本内容</li>
+            <li>点击"开始阅读"按钮</li>
+            <li>文本将在顶部逐词闪动显示</li>
+            <li>使用速度滑块调整阅读速度</li>
+            <li>随时可以暂停或重置阅读</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

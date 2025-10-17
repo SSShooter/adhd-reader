@@ -1,0 +1,67 @@
+{
+  "name": "adhd-reader",
+  "version": "1.0.0",
+  "description": "帮助ADHD用户专注阅读的库，通过逐词闪动显示提高阅读效率",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:lib": "tsc && vite build --mode lib",
+    "preview": "vite preview",
+    "test": "vitest",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,md}\"",
+    "prepublishOnly": "npm run build:lib"
+  },
+  "keywords": [
+    "adhd",
+    "reading",
+    "focus",
+    "accessibility",
+    "text",
+    "reader",
+    "speed-reading",
+    "productivity"
+  ],
+  "author": "ADHD Reader Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/adhd-reader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/adhd-reader/issues"
+  },
+  "homepage": "https://github.com/your-username/adhd-reader#readme",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "~5.9.3",
+    "vite": "npm:rolldown-vite@7.1.14",
+    "vitest": "^1.0.0"
+  },
+  "peerDependencies": {
+    "typescript": ">=4.5.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "npm:rolldown-vite@7.1.14"
+    }
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./styles": "./dist/adhd-reader.css"
+  }
+}
