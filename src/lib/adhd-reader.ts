@@ -31,6 +31,9 @@ export interface ADHDReaderOptions {
   // 是否显示控制按钮
   showControls?: boolean;
   
+  // 是否启用自动模式（无按钮，播放完成后自动关闭）
+  autoMode?: boolean;
+  
   // 语言设置（用于分词）
   language?: string[];
   
@@ -55,7 +58,8 @@ export class ADHDReader {
   private wordDisplay!: HTMLElement;
   private controls!: HTMLElement;
   private startBtn!: HTMLButtonElement;
-  private pauseBtn!: HTMLButtonElement;
+  private autoStartToggle!: HTMLInputElement;
+  private autoStartLabel!: HTMLLabelElement;
   private resetBtn!: HTMLButtonElement;
   private closeBtn!: HTMLButtonElement;
   private speedSlider!: HTMLInputElement;
@@ -65,7 +69,7 @@ export class ADHDReader {
   private currentIndex: number = 0;
   private isPlaying: boolean = false;
   private intervalId: number | null = null;
-  private speed: number = 300; // 默认300ms每个词
+  private speed: number = 200; // 默认200ms每个词
   
   private options: Required<ADHDReaderOptions>;
   public isDestroyed: boolean = false; // 添加销毁状态标记
@@ -82,9 +86,10 @@ export class ADHDReader {
         controls: {},
         ...options.customStyles
       },
-      speed: options.speed || 300,
+      speed: options.speed || 200,
       autoStart: options.autoStart || false,
       showControls: options.showControls !== false, // 默认为true
+      autoMode: options.autoMode || false, // 默认为false
       language: options.language || ['zh', 'ja', 'ko', 'en'],
       onWordChange: options.onWordChange || (() => {}),
       onStart: options.onStart || (() => {}),
@@ -114,9 +119,13 @@ export class ADHDReader {
     // 初始化按钮状态
     this.updateButtonStates();
     
-    // 如果设置了自动开始，尝试获取选中文本并开始阅读
-    if (this.options.autoStart) {
-      this.handleTextSelection();
+    // 如果设置了自动开始或auto模式，尝试获取选中文本并开始阅读
+    if (this.options.autoStart || this.options.autoMode) {
+      setTimeout(() => {
+        if (!this.isPlaying) {
+          this.startReading();
+        }
+      }, 1000);
     }
   }
   
@@ -155,9 +164,7 @@ export class ADHDReader {
     this.startBtn.className = 'adhd-control-btn adhd-start-btn';
     this.startBtn.textContent = '开始阅读';
     
-    this.pauseBtn = document.createElement('button');
-    this.pauseBtn.className = 'adhd-control-btn adhd-pause-btn';
-    this.pauseBtn.textContent = '暂停';
+    // 已移除暂停按钮（使用空格键仍可暂停/继续）
     
     this.resetBtn = document.createElement('button');
     this.resetBtn.className = 'adhd-control-btn adhd-reset-btn';
@@ -193,10 +200,24 @@ export class ADHDReader {
     speedControl.appendChild(this.speedSlider);
     speedControl.appendChild(this.speedValue);
     
+    // 自动开始开关
+    const autoStartWrapper = document.createElement('div');
+    autoStartWrapper.className = 'adhd-autostart-control';
+    this.autoStartToggle = document.createElement('input');
+    this.autoStartToggle.type = 'checkbox';
+    this.autoStartToggle.id = 'adhd-autostart-toggle';
+    this.autoStartToggle.checked = !!this.options.autoStart;
+    this.autoStartLabel = document.createElement('label');
+    this.autoStartLabel.setAttribute('for', 'adhd-autostart-toggle');
+    this.autoStartLabel.textContent = '自动开始';
+    autoStartWrapper.appendChild(this.autoStartToggle);
+    autoStartWrapper.appendChild(this.autoStartLabel);
+    
     // 组装控制区域
-    if (this.options.showControls) {
+    // 在auto模式下不显示任何控制按钮
+    if (this.options.showControls && !this.options.autoMode) {
       this.controls.appendChild(this.startBtn);
-      this.controls.appendChild(this.pauseBtn);
+      this.controls.appendChild(autoStartWrapper);
       this.controls.appendChild(this.resetBtn);
       this.controls.appendChild(speedControl);
       this.controls.appendChild(this.closeBtn);
@@ -204,7 +225,10 @@ export class ADHDReader {
     
     // 组装主容器
     readerContainer.appendChild(this.wordDisplay);
-    readerContainer.appendChild(this.controls);
+    // 在auto模式下不添加控制区域
+    if (this.options.showControls && !this.options.autoMode) {
+      readerContainer.appendChild(this.controls);
+    }
     
     // 添加到页面
     this.container.appendChild(readerContainer);
@@ -263,30 +287,35 @@ export class ADHDReader {
   }
   
   private initEventListeners(): void {
-    // 开始按钮
-    this.startBtn.addEventListener('click', () => this.startReading());
-    
-    // 暂停按钮
-    this.pauseBtn.addEventListener('click', () => this.pauseReading());
-    
-    // 重置按钮
-    this.resetBtn.addEventListener('click', () => this.resetReading());
-    
-    // 关闭按钮
-    this.closeBtn.addEventListener('click', () => this.destroy());
-    
-    // 速度滑块
-    this.speedSlider.addEventListener('input', (e) => {
-      const target = e.target as HTMLInputElement;
-      this.speed = parseInt(target.value);
-      this.speedValue.textContent = `${this.speed}ms`;
+    // 在auto模式下不添加按钮事件监听器
+    if (!this.options.autoMode) {
+      // 开始按钮
+      this.startBtn.addEventListener('click', () => this.startReading());
       
-      // 如果正在播放，重新启动以应用新速度
-      if (this.isPlaying) {
-        this.pauseReading();
-        this.startReading();
-      }
-    });
+      // 自动开始开关状态同步
+      this.autoStartToggle.addEventListener('change', () => {
+        this.options.autoStart = this.autoStartToggle.checked;
+      });
+      
+      // 重置按钮
+      this.resetBtn.addEventListener('click', () => this.resetReading());
+      
+      // 关闭按钮
+      this.closeBtn.addEventListener('click', () => this.destroy());
+      
+      // 速度滑块
+      this.speedSlider.addEventListener('input', (e) => {
+        const target = e.target as HTMLInputElement;
+        this.speed = parseInt(target.value);
+        this.speedValue.textContent = `${this.speed}ms`;
+        
+        // 如果正在播放，重新启动以应用新速度
+        if (this.isPlaying) {
+          this.pauseReading();
+          this.startReading();
+        }
+      });
+    }
     
     // 文本选择事件
     document.addEventListener('mouseup', () => this.handleTextSelection());
@@ -332,6 +361,14 @@ export class ADHDReader {
     // 如果有词，显示第一个词
     if (this.words.length > 0) {
       this.displayWord(0);
+      // 自动开始：开启时在弹窗加载后1秒自动播放
+      if (this.autoStartToggle && this.autoStartToggle.checked) {
+        setTimeout(() => {
+          if (!this.isPlaying && this.words.length > 0) {
+            this.startReading();
+          }
+        }, 1000);
+      }
     }
   }
   
@@ -367,9 +404,11 @@ export class ADHDReader {
   public startReading(): void {
     if (this.words.length === 0) {
       // 如果没有选中文本，尝试获取页面上的文本
-      const pageText = document.body.innerText || document.body.textContent || '';
-      if (pageText) {
-        this.processText(pageText);
+      const selection = window.getSelection();
+      const selectedText = selection && !selection.isCollapsed ? selection.toString().trim() : '';
+      const sourceText = selectedText || (document.body.innerText || document.body.textContent || '');
+      if (sourceText) {
+        this.processText(sourceText);
       } else {
         return; // 没有可读的文本
       }
@@ -528,11 +567,20 @@ export class ADHDReader {
     this.pauseReading();
     this.options.onComplete();
     
-    // 显示完成消息
-    this.wordDisplay.textContent = '阅读完成！';
-    setTimeout(() => {
-      this.wordDisplay.textContent = '';
-    }, 2000);
+    // 在auto模式下，播放完成后自动关闭
+    if (this.options.autoMode) {
+      // 短暂显示完成消息
+      this.wordDisplay.textContent = '阅读完成！';
+      setTimeout(() => {
+        this.destroy();
+      }, 1000);
+    } else {
+      // 普通模式下显示完成消息
+      this.wordDisplay.textContent = '阅读完成！';
+      setTimeout(() => {
+        this.wordDisplay.textContent = '';
+      }, 2000);
+    }
   }
   
   private displayWord(index: number): void {
@@ -543,8 +591,10 @@ export class ADHDReader {
   }
   
   private updateButtonStates(): void {
+    // 在auto模式下不更新按钮状态
+    if (this.options.autoMode) return;
+    
     this.startBtn.disabled = this.isPlaying;
-    this.pauseBtn.disabled = !this.isPlaying;
     this.resetBtn.disabled = this.words.length === 0;
     // 关闭按钮始终可用
   }

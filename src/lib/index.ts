@@ -14,6 +14,7 @@ export {
   getADHDReaderManager, 
   launchADHDReader, 
   setGlobalHotkey, 
+  setAutoHotkey,
   setGlobalHotkeyEnabled 
 } from './reader-manager';
 

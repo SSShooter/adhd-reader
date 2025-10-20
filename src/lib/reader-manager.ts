@@ -14,11 +14,14 @@ export class ADHDReaderManager {
   private static instance: ADHDReaderManager;
   private readers: Map<string, ADHDReader> = new Map();
   private globalHotkeyListener: ((e: KeyboardEvent) => void) | null = null;
+  private autoHotkeyListener: ((e: KeyboardEvent) => void) | null = null;
   private isHotkeyEnabled: boolean = true;
   private defaultHotkey: string = 'Alt+R'; // 默认快捷键
+  private autoHotkey: string = 'Alt+A'; // auto模式快捷键
 
   private constructor() {
     this.initGlobalHotkey();
+    this.initAutoHotkey();
   }
 
   /**
@@ -113,10 +116,32 @@ export class ADHDReaderManager {
   }
 
   /**
+   * 设置auto模式快捷键
+   */
+  public setAutoHotkey(hotkey: string): void {
+    this.autoHotkey = hotkey;
+    this.updateAutoHotkey();
+  }
+
+  /**
+   * 获取当前auto模式快捷键
+   */
+  public getAutoHotkey(): string {
+    return this.autoHotkey;
+  }
+
+  /**
    * 初始化全局快捷键
    */
   private initGlobalHotkey(): void {
     this.updateGlobalHotkey();
+  }
+
+  /**
+   * 初始化auto模式快捷键
+   */
+  private initAutoHotkey(): void {
+    this.updateAutoHotkey();
   }
 
   /**
@@ -141,6 +166,30 @@ export class ADHDReaderManager {
 
     // 添加新监听器
     document.addEventListener('keydown', this.globalHotkeyListener);
+  }
+
+  /**
+   * 更新auto模式快捷键监听器
+   */
+  private updateAutoHotkey(): void {
+    // 移除旧的监听器
+    if (this.autoHotkeyListener) {
+      document.removeEventListener('keydown', this.autoHotkeyListener);
+    }
+
+    // 创建新的监听器
+    this.autoHotkeyListener = (e: KeyboardEvent) => {
+      if (!this.isHotkeyEnabled) return;
+
+      // 检查是否匹配快捷键
+      if (this.matchesHotkey(e, this.autoHotkey)) {
+        e.preventDefault();
+        this.launchAutoReader();
+      }
+    };
+
+    // 添加新监听器
+    document.addEventListener('keydown', this.autoHotkeyListener);
   }
 
   /**
@@ -208,6 +257,39 @@ export class ADHDReaderManager {
       });
     }
   }
+
+  /**
+   * 启动auto模式阅读器
+   */
+  private launchAutoReader(): void {
+    // 获取选中文本
+    const selection = window.getSelection();
+    const selectedText = selection && !selection.isCollapsed ? selection.toString().trim() : '';
+    
+    if (selectedText.length > 0) {
+      // 创建auto模式实例
+      this.createReader('auto-reader', {
+        position: 'center',
+        theme: 'auto',
+        autoMode: true,
+        autoStart: true,
+        showControls: false
+      }).setText(selectedText);
+    } else {
+      // 如果没有选中文本，使用页面正文
+      const bodyText = document.body.innerText || document.body.textContent || '';
+      if (bodyText) {
+        // 创建auto模式实例
+        this.createReader('auto-reader', {
+          position: 'center',
+          theme: 'auto',
+          autoMode: true,
+          autoStart: true,
+          showControls: false
+        }).setText(bodyText);
+      }
+    }
+  }
 }
 
 /**
@@ -231,6 +313,14 @@ export const launchADHDReader = (options?: ADHDReaderOptions): ADHDReader => {
 export const setGlobalHotkey = (hotkey: string): void => {
   const manager = getADHDReaderManager();
   manager.setGlobalHotkey(hotkey);
+};
+
+/**
+ * 设置auto模式快捷键
+ */
+export const setAutoHotkey = (hotkey: string): void => {
+  const manager = getADHDReaderManager();
+  manager.setAutoHotkey(hotkey);
 };
 
 /**

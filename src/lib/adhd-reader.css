@@ -160,23 +160,27 @@
 /* 控制区域 - 更小更紧凑 */
 .adhd-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   padding: 0;
 }
 
 .adhd-control-btn {
   border-radius: 4px;
   border: 1px solid transparent;
-  padding: 5px 10px;
-  font-size: 0.85rem;
+  padding: 4px 8px;
+  font-size: 0.8rem;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   transition: all var(--adhd-transition-speed);
-  min-width: 60px;
+  min-width: 55px;
+  max-width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .adhd-control-btn:hover {
@@ -193,6 +197,21 @@
 .adhd-control-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* 隐藏暂停按钮 */
+.adhd-pause-btn {
+  display: none !important;
+}
+
+/* 自动开始开关容器 */
+.adhd-autostart-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 /* 关闭按钮 */
@@ -226,25 +245,26 @@
 .adhd-speed-control {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.85rem;
+  gap: 4px;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .adhd-speed-control label {
   font-weight: 500;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .adhd-speed-control input[type="range"] {
-  width: 80px;
+  width: 70px;
   height: 4px;
 }
 
 .adhd-speed-value {
   font-weight: 600;
-  min-width: 45px;
+  min-width: 40px;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 /* 响应式设计 */
@@ -261,13 +281,19 @@
   }
   
   .adhd-controls {
-    gap: 5px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 0 5px;
   }
   
   .adhd-control-btn {
-    padding: 4px 8px;
-    font-size: 0.8rem;
-    min-width: 50px;
+    padding: 3px 6px;
+    font-size: 0.75rem;
+    min-width: 45px;
+    max-width: 80px;
+    flex-shrink: 0;
   }
   
   .adhd-speed-control input[type="range"] {
@@ -299,12 +325,18 @@
 }
 
 .adhd-reader-container.adhd-compact .adhd-controls {
-  gap: 5px;
+  gap: 4px;
+  flex-wrap: nowrap;
 }
 
 .adhd-reader-container.adhd-compact .adhd-control-btn {
-  padding: 4px 8px;
-  font-size: 0.8rem;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  min-width: 45px;
+  max-width: 80px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 最小模式 */
@@ -317,13 +349,18 @@
 }
 
 .adhd-reader-container.adhd-minimal .adhd-controls {
-  gap: 4px;
+  gap: 3px;
+  flex-wrap: nowrap;
 }
 
 .adhd-reader-container.adhd-minimal .adhd-control-btn {
-  padding: 3px 6px;
-  font-size: 0.75rem;
-  min-width: 45px;
+  padding: 2px 5px;
+  font-size: 0.7rem;
+  min-width: 40px;
+  max-width: 70px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .adhd-reader-container.adhd-minimal .adhd-speed-control {
